@@ -1,0 +1,53 @@
+{
+  "name": "@foxreis/tizentube",
+  "appName": "TizenTube",
+  "version": "1.15.2",
+  "description": "TizenTube is an ad-free and sponsor-free solution for your favourite streaming website on your Tizen (Samsung) TVs.",
+  "packageType": "mods",
+  "websiteURL": "https://youtube.com/tv?additionalDataUrl=http%3A%2F%2Flocalhost%3A8085%2Fdial%2Fapps%2FYouTube",
+  "main": "dist/userScript.js",
+  "author": "Reis Can",
+  "serviceFile": "dist/service.js",
+  "keys": [
+    "MediaPlayPause",
+    "MediaPlay",
+    "MediaPause",
+    "MediaStop",
+    "MediaFastForward",
+    "MediaRewind",
+    "MediaTrackNext",
+    "MediaTrackPrevious"
+  ],
+  "repository": {
+    "url": "https://github.com/reisxd/TizenTube"
+  },
+  "license": "GPL-3.0-only",
+  "scripts": {
+    "build": "cd mods && npm run build && node ../scripts/sync-userscript.mjs",
+    "sync:script": "node scripts/sync-userscript.mjs"
+  },
+  "dependencies": {
+    "@amazon-devices/react-native-kepler": "2.2.1",
+    "@amazon-devices/webview": "^3.3.0",
+    "react": "^18.2.0",
+    "react-native": "^0.72.0"
+  },
+  "devDependencies": {
+    "@babel/preset-env": "^7.22.9",
+    "@rollup/plugin-babel": "^6.0.3",
+    "@rollup/plugin-commonjs": "^29.0.0",
+    "@rollup/plugin-json": "^6.1.0",
+    "@rollup/plugin-node-resolve": "^16.0.3",
+    "@rollup/plugin-replace": "^6.0.3",
+    "@rollup/plugin-terser": "^0.4.3",
+    "core-js": "^3.46.0",
+    "esprima": "^4.0.1",
+    "estraverse": "^5.3.0",
+    "i18next": "^25.8.18",
+    "qrcode-npm": "^0.0.3",
+    "rollup": "^3.26.2",
+    "rollup-plugin-string": "^3.0.0",
+    "tiny-sha256": "^1.0.2",
+    "whatwg-fetch": "^3.6.2"
+  }
+}

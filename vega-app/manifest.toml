@@ -1,0 +1,66 @@
+schema-version = 1
+
+[package]
+icon = "@image/app_icon.png"
+title = "TizenTube"
+version = "0.1.5"
+# Floor so local builds pass vpt validate; pass an increasing --build-number for every Appstore upload.
+build-number = 1
+id = "com.marcosbombi.tizentube"
+
+[os.version]
+min = "2.0"
+target = "2.0"
+
+[needs]
+[[needs.module]]
+id = "/com.amazon.vega.os@IVega_1_2"
+
+[components]
+[[components.interactive]]
+id = "com.marcosbombi.tizentube.main"
+runtime-module = "/com.amazon.kepler.runtime.react_native_kepler_4@IReactNativeKepler_0"
+launch-type = "singleton"
+categories = ["com.amazon.category.main"]
+
+[wants]
+# Web renderer service for rendering web content
+[[wants.service]]
+id = "com.amazon.webview.renderer_service"
+
+# On-screen keyboard support for search & sign-in
+[[wants.service]]
+id = "com.amazon.inputmethod.service"
+
+# Video playback services required by Kepler WebView
+[[wants.service]]
+id = "com.amazon.media.server"
+
+[[wants.service]]
+id = "com.amazon.mediametrics.service"
+
+[[wants.service]]
+id = "com.amazon.mediabuffer.service"
+
+[[wants.service]]
+id = "com.amazon.mediatransform.service"
+
+# Audio playback & focus control in WebView
+[[wants.service]]
+id = "com.amazon.audio.stream"
+
+[[wants.service]]
+id = "com.amazon.audio.control"
+
+# Accessibility support
+[[wants.service]]
+id = "com.amazon.kepler.ucc.publisher"
+
+# Group-IPC required by Kepler WebView to communicate with media services.
+# Note: com.amazon.privilege.security.file-sharing is intentionally NOT requested.
+[[wants.service]]
+id = "com.amazon.gipc.uuid.*"
+
+[offers]
+[[offers.service]]
+id = "com.amazon.gipc.uuid.*"
