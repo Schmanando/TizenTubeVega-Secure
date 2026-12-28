@@ -2,6 +2,7 @@ export const YOUTUBE_TV_URL = 'https://www.youtube.com/tv';
 
 const MAX_URL_LENGTH = 8192;
 const HTTPS_URL_RE = /^https:\/\/([^/?#]+)([/?#][\s\S]*)?$/i;
+const BLOB_HTTPS_URL_RE = /^blob:(https:\/\/[\s\S]+)$/i;
 const AUTHORITY_RE = /^([a-z0-9.-]+)(?::(\d+))?$/i;
 const IPV4_RE = /^\d+(?:\.\d+){3}$/;
 const HOST_LABEL_RE = /^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?$/;
@@ -19,6 +20,7 @@ function hasUnsafeUrlChars(value: string): boolean {
 export const ALLOWED_NAVIGATION_DOMAINS: readonly string[] = [
   'youtube.com',
   'youtube-nocookie.com',
+  'youtu.be',
   'google.com',
   'googlevideo.com',
   'ytimg.com',
@@ -26,6 +28,10 @@ export const ALLOWED_NAVIGATION_DOMAINS: readonly string[] = [
   'ggpht.com',
   'googleusercontent.com',
   'googleapis.com',
+  'gvt1.com',
+  'gvt2.com',
+  '1e100.net',
+  'doubleclick.net',
 ];
 
 export interface ParsedHttpsUrl {
@@ -104,6 +110,16 @@ export function parseHttpsUrl(rawUrl: string): ParsedHttpsUrl | null {
 export function isAllowedNavigationUrl(rawUrl: string): boolean {
   if (rawUrl === 'about:blank') {
     return true;
+  }
+
+  // Allow MSE / Web Worker blob: URLs originating from an allowed HTTPS origin.
+  const blobMatch =
+    typeof rawUrl === 'string' ? BLOB_HTTPS_URL_RE.exec(rawUrl) : null;
+  if (blobMatch) {
+    const innerParsed = parseHttpsUrl(blobMatch[1]);
+    return innerParsed
+      ? matchesDomain(innerParsed.hostname, ALLOWED_NAVIGATION_DOMAINS)
+      : false;
   }
 
   const parsed = parseHttpsUrl(rawUrl);

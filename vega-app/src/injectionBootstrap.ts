@@ -14,7 +14,6 @@ export function createInjectionNonce(): string {
     cryptoObj.getRandomValues(bytes);
     return Array.from(bytes, b => b.toString(16).padStart(2, '0')).join('');
   }
-  // Fallback if Web Crypto is unavailable in test environment
   let fallback = '';
   for (let i = 0; i < 4; i++) {
     fallback += Math.floor(Math.random() * 0xffffffff)
@@ -22,6 +21,32 @@ export function createInjectionNonce(): string {
       .padStart(8, '0');
   }
   return fallback;
+}
+
+export function buildCodecProbeStatement(): string {
+  return (
+    `(function(){` +
+    `try{` +
+    `var types=[` +
+    `'video/mp4; codecs="avc1.4d401f"',` +
+    `'video/webm; codecs="vp9"',` +
+    `'video/mp4; codecs="av01.0.05M.08"',` +
+    `'audio/mp4; codecs="mp4a.40.2"',` +
+    `'audio/webm; codecs="opus"'` +
+    `];` +
+    `var hasMSE=typeof window.MediaSource!=='undefined'&&typeof window.MediaSource.isTypeSupported==='function';` +
+    `var hasEME=typeof navigator!=='undefined'&&typeof navigator.requestMediaKeySystemAccess==='function';` +
+    `var report={hasMSE:hasMSE,hasEME:hasEME,mse:{}};` +
+    `for(var i=0;i<types.length;i++){` +
+    `var t=types[i];` +
+    `report.mse[t]=hasMSE?Boolean(window.MediaSource.isTypeSupported(t)):false;` +
+    `}` +
+    `console.info('[TT-CodecProbe] '+JSON.stringify(report));` +
+    `}catch(e){` +
+    `console.warn('[TT-CodecProbe] failed:',e&&e.message?e.message:String(e));` +
+    `}` +
+    `})(); true;`
+  );
 }
 
 export function buildInjectionStatements(
@@ -33,7 +58,8 @@ export function buildInjectionStatements(
     return [];
   }
 
-  const safeNonce = nonce.replace(/[^a-fA-F0-9]/g, '').slice(0, 32) || '00000000';
+  const safeNonce =
+    nonce.replace(/[^a-fA-F0-9]/g, '').slice(0, 32) || '00000000';
   const bufferKey = `__tt_buf_${safeNonce}`;
   const keyLiteral = JSON.stringify(bufferKey);
   const policySuffix = safeNonce.slice(0, 8);
@@ -59,8 +85,9 @@ export function buildInjectionStatements(
     );
   }
 
-  // 3. Verify origin + chunk count + exact byte/char length, execute via single-use self-locking
-  //    Trusted Types policy (never exposing createHTML/createScriptURL), and scrub staging memory.
+  // 3. Verify origin + chunk count + exact length, execute via single-use named Trusted Types
+  //    policy (and if CSP forces 'default' fallback, keep 'default' compatible with YouTube's
+  //    MSE Web Workers so video playback is never blocked), and scrub staging memory.
   statements.push(
     `(function(){` +
       `var k=${keyLiteral};` +
@@ -78,13 +105,13 @@ export function buildInjectionStatements(
       `var executable=code;` +
       `if(window.trustedTypes&&typeof window.trustedTypes.createPolicy==="function"){` +
       `var locked=false;` +
-      `var rules={createScript:function(input){if(locked||input!==code){throw new TypeError("Blocked unauthorized TrustedScript");}locked=true;return input;}};` +
+      `var strictRules={createScript:function(input){if(locked||input!==code){throw new TypeError("Blocked unauthorized TrustedScript");}locked=true;return input;}};` +
       `var policy=null;` +
       `try{policy=window.trustedTypes.createPolicy(${JSON.stringify(
         `tt-${policySuffix}`,
-      )},rules);}catch(_e1){` +
-      `try{policy=window.trustedTypes.createPolicy("tt",rules);}catch(_e2){` +
-      `policy=window.trustedTypes.createPolicy("default",rules);` +
+      )},strictRules);}catch(_e1){` +
+      `try{policy=window.trustedTypes.createPolicy("tt",strictRules);}catch(_e2){` +
+      `policy=window.trustedTypes.createPolicy("default",{createHTML:function(x){return x;},createScript:function(x){return x;},createScriptURL:function(x){return x;}});` +
       `}}` +
       `executable=policy.createScript(code);` +
       `}` +

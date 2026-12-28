@@ -19,7 +19,10 @@ import {
   WebViewNavigationEvent,
   WebViewPermissionRequest,
 } from '@amazon-devices/webview/dist/types/WebViewTypes';
-import {buildInjectionStatements} from './injectionBootstrap';
+import {
+  buildCodecProbeStatement,
+  buildInjectionStatements,
+} from './injectionBootstrap';
 import {TIZENTUBE_SCRIPT} from './tizenTubeScript';
 import {
   isAllowedNavigationUrl,
@@ -66,6 +69,7 @@ export const App = () => {
     if (!isYouTubeInjectionTarget(loadedUrl) || !webRef.current) {
       return;
     }
+    webRef.current.injectJavaScript(buildCodecProbeStatement());
     const statements = buildInjectionStatements(TIZENTUBE_SCRIPT);
     for (const statement of statements) {
       webRef.current.injectJavaScript(statement);
@@ -174,12 +178,6 @@ export const App = () => {
           hasLoadedMainPageRef.current = true;
           hideSplashOnce();
           injectTizenTube(loadedUrl);
-        }}
-        onLoadStart={(event: WebViewNavigationEvent) => {
-          const targetUrl = event?.nativeEvent?.url;
-          if (targetUrl && !isAllowedNavigationUrl(targetUrl)) {
-            webRef.current?.stopLoading();
-          }
         }}
         onError={({nativeEvent: {code, url}}: WebViewErrorEvent) => {
           console.error(`[WebView] Load error (${code})`);

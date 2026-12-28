@@ -54,8 +54,8 @@ const defaultConfig = {
   dimmingOpacity: 0.5,
   enablePaidPromotionOverlay: true,
   speedSettingsIncrement: 0.25,
-  preferredVideoCodec: 'any',
-  videoPreferredCodec: 'any',
+  preferredVideoCodec: 'avc1',
+  videoPreferredCodec: 'avc1',
   launchToOnStartup: null,
   reloadHomeOnStartup: true,
   disabledSidebarContents: [],
@@ -88,6 +88,14 @@ try {
         }
       }
     }
+  }
+  // One-time Vega OS codec migration to H.264 (avc1) so existing v1.0.0 installs
+  // don't stay stuck on an unsupported AV1/Opus default; users can still change
+  // preferredVideoCodec freely in TizenTube Settings afterwards.
+  if (!localConfig._vegaCodecMigratedV1) {
+    localConfig.preferredVideoCodec = 'avc1';
+    localConfig._vegaCodecMigratedV1 = true;
+    window.localStorage.setItem(CONFIG_KEY, JSON.stringify(localConfig));
   }
 } catch (err) {
   console.warn('Config read failed:', err);

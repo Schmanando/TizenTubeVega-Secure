@@ -14,6 +14,9 @@ describe('urlPolicy security checks', () => {
     expect(isAllowedNavigationUrl('https://consent.google.com/ml')).toBe(true);
     expect(isAllowedNavigationUrl('https://i.ytimg.com/vi/abc12345678/hqdefault.jpg')).toBe(true);
     expect(isAllowedNavigationUrl('https://rr1---sn-abcd.googlevideo.com/videoplayback')).toBe(true);
+    expect(isAllowedNavigationUrl('https://redirector.gvt1.com/videoplayback')).toBe(true);
+    expect(isAllowedNavigationUrl('blob:https://www.youtube.com/550e8400-e29b-41d4-a716-446655440000')).toBe(true);
+    expect(isAllowedNavigationUrl('blob:https://evil.example/550e8400')).toBe(false);
     expect(isAllowedNavigationUrl('about:blank')).toBe(true);
   });
 

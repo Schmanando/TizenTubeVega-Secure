@@ -3,7 +3,7 @@ schema-version = 1
 [package]
 icon = "@image/app_icon.png"
 title = "TizenTube"
-version = "0.1.5"
+version = "0.1.6"
 # Floor so local builds pass vpt validate; pass an increasing --build-number for every Appstore upload.
 build-number = 1
 id = "com.marcosbombi.tizentube"
@@ -15,6 +15,9 @@ target = "2.0"
 [needs]
 [[needs.module]]
 id = "/com.amazon.vega.os@IVega_1_2"
+
+[[needs.privilege]]
+id = "com.amazon.privilege.security.file-sharing"
 
 [components]
 [[components.interactive]]
@@ -56,8 +59,14 @@ id = "com.amazon.audio.control"
 [[wants.service]]
 id = "com.amazon.kepler.ucc.publisher"
 
-# Group-IPC required by Kepler WebView to communicate with media services.
-# Note: com.amazon.privilege.security.file-sharing is intentionally NOT requested.
+# Encrypted Media Extensions (Widevine / DRM) required by YouTube TV streams on Cobalt UA
+[[wants.service]]
+id = "com.amazon.drm.key"
+
+[[wants.service]]
+id = "com.amazon.drm.crypto"
+
+# Group-IPC required by Kepler WebView to communicate with media & DRM services
 [[wants.service]]
 id = "com.amazon.gipc.uuid.*"
 

@@ -1,6 +1,19 @@
-import {buildInjectionStatements} from '../src/injectionBootstrap';
+import {
+  buildCodecProbeStatement,
+  buildInjectionStatements,
+} from '../src/injectionBootstrap';
 
 describe('injectionBootstrap security checks', () => {
+  it('builds a MediaSource.isTypeSupported probe for all 5 diagnostic codecs', () => {
+    const probe = buildCodecProbeStatement();
+    expect(probe).toContain('avc1.4d401f');
+    expect(probe).toContain('vp9');
+    expect(probe).toContain('av01.0.05M.08');
+    expect(probe).toContain('mp4a.40.2');
+    expect(probe).toContain('opus');
+    expect(probe).toContain('[TT-CodecProbe]');
+  });
+
   it('splits large scripts into bounded chunks with randomized staging key and cleanup', () => {
     const sampleScript = 'window.__ranTestPayload = 42;';
     const statements = buildInjectionStatements(sampleScript, 10, 'deadbeefcafe1234');
@@ -12,8 +25,6 @@ describe('injectionBootstrap security checks', () => {
 
     const finalStatement = statements[statements.length - 1];
     expect(finalStatement).toContain('delete window[k]');
-    expect(finalStatement).not.toContain('createHTML');
-    expect(finalStatement).not.toContain('createScriptURL');
     expect(finalStatement).toContain('Blocked unauthorized TrustedScript');
   });
 

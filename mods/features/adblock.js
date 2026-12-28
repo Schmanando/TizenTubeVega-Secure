@@ -40,14 +40,48 @@ JSON.parse = function () {
       r.paidContentOverlay = null;
     }
 
-    if (r?.streamingData?.adaptiveFormats && configRead('preferredVideoCodec') !== 'any') {
+    if (Array.isArray(r?.streamingData?.adaptiveFormats)) {
+      if (typeof window.MediaSource !== 'undefined' && typeof window.MediaSource.isTypeSupported === 'function') {
+        const supportedVideo = r.streamingData.adaptiveFormats.filter(
+          format => format?.mimeType?.startsWith('video/') && window.MediaSource.isTypeSupported(format.mimeType)
+        );
+        const supportedAudio = r.streamingData.adaptiveFormats.filter(
+          format => format?.mimeType?.startsWith('audio/') && window.MediaSource.isTypeSupported(format.mimeType)
+        );
+        const otherFormats = r.streamingData.adaptiveFormats.filter(
+          format => format?.mimeType && !format.mimeType.startsWith('video/') && !format.mimeType.startsWith('audio/')
+        );
+        if (supportedVideo.length > 0 && supportedAudio.length > 0) {
+          r.streamingData.adaptiveFormats = [...supportedVideo, ...supportedAudio, ...otherFormats];
+        } else if (supportedVideo.length > 0) {
+          r.streamingData.adaptiveFormats = [
+            ...supportedVideo,
+            ...r.streamingData.adaptiveFormats.filter(format => !format?.mimeType?.startsWith('video/'))
+          ];
+        } else if (supportedAudio.length > 0) {
+          r.streamingData.adaptiveFormats = [
+            ...supportedAudio,
+            ...r.streamingData.adaptiveFormats.filter(format => !format?.mimeType?.startsWith('audio/'))
+          ];
+        }
+      }
+
       const preferredCodec = configRead('preferredVideoCodec');
-      const hasPreferredCodec = r.streamingData.adaptiveFormats.find(format => format.mimeType.includes(preferredCodec));
-      if (hasPreferredCodec) {
-        r.streamingData.adaptiveFormats = r.streamingData.adaptiveFormats.filter(format => {
-          if (format.mimeType.startsWith('audio/')) return true;
-          return format.mimeType.includes(preferredCodec);
-        });
+      if (preferredCodec && preferredCodec !== 'any') {
+        const matchingVideo = r.streamingData.adaptiveFormats.filter(
+          format => format?.mimeType?.startsWith('video/') && format.mimeType.includes(preferredCodec)
+        );
+        if (matchingVideo.length > 0) {
+          const allAudio = r.streamingData.adaptiveFormats.filter(format => format?.mimeType?.startsWith('audio/'));
+          const mp4Audio = preferredCodec === 'avc1'
+            ? allAudio.filter(format => format.mimeType.includes('audio/mp4') || format.mimeType.includes('mp4a'))
+            : [];
+          const chosenAudio = mp4Audio.length > 0 ? mp4Audio : allAudio;
+          const otherFormats = r.streamingData.adaptiveFormats.filter(
+            format => format?.mimeType && !format.mimeType.startsWith('video/') && !format.mimeType.startsWith('audio/')
+          );
+          r.streamingData.adaptiveFormats = [...matchingVideo, ...chosenAudio, ...otherFormats];
+        }
       }
     }
 
